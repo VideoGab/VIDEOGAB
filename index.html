@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIDEOGAB – Studio vidéo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css?v=5">
+</head>
+<body>
+<header class="app-header">
+  <h1>VIDEOGAB <span class="sub">Studio vidéo</span> <span id="app-badge" class="badge">v0.5 · JS non chargé</span></h1>
+  <div id="user-switch" class="user-switch" role="group" aria-label="Profil actif">
+    <span class="us-label">Profil :</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" class="tab active" id="tab-filmer" aria-controls="panel-filmer" aria-selected="true">🎥 Filmer</button>
+    <button role="tab" class="tab" id="tab-monter" aria-controls="panel-monter" aria-selected="false">✂️ Monter &amp; Exporter</button>
+    <button role="tab" class="tab" id="tab-rs" aria-controls="panel-rs" aria-selected="false">📣 RS simulés</button>
+  </nav>
+</header>
+<main>
+<section id="panel-filmer" class="panel active" role="tabpanel" aria-labelledby="tab-filmer">
+  <div class="grid">
+    <div class="card">
+      <div class="video-wrap">
+        <video id="live" muted playsinline autoplay></video>
+        <div id="countdown" class="countdown" hidden aria-live="assertive">3</div>
+        <div id="rec-status" class="status"><span class="dot"></span><span id="rec-label">Caméra inactive</span> · <span id="rec-timer">00:00</span></div>
+      </div>
+      <div class="meter" aria-label="Niveau du micro"><span class="meter-label">Micro</span><div class="meter-bar"><div id="meter-fill" class="meter-fill"></div></div><span id="meter-note" class="meter-note"></span></div>
+      <div class="row">
+        <label>Caméra <select id="cam-select"></select></label>
+        <label>Micro <select id="mic-select"></select></label>
+        <label>Filtre <select id="cam-filter"></select></label>
+      </div>
+      <div class="row buttons">
+        <label class="check"><input type="checkbox" id="cd-enable" checked> Compte à rebours (3-2-1)</label>
+        <button id="btn-cam" class="btn">Activer la caméra</button>
+        <button id="btn-start" class="btn primary" disabled>Démarrer l'enregistrement</button>
+        <button id="btn-pause" class="btn" disabled>Pause / Reprendre</button>
+        <button id="btn-stop" class="btn danger" disabled>Arrêter</button>
+      </div>
+      <p id="rec-msg" class="msg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h2>Rushs enregistrés</h2>
+      <label class="check"><input type="checkbox" id="show-all-clips"> Voir aussi les rushs des autres</label>
+      <ul id="clip-list" class="clip-list"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="panel-monter" class="panel" role="tabpanel" aria-labelledby="tab-monter" hidden>
+  <div class="card">
+    <label>Rush <select id="ed-clip"></select></label>
+    <video id="ed-video" controls playsinline></video>
+    <div class="trim">
+      <label>Début <input type="range" id="ed-start-range" min="0" max="0" step="0.1" value="0"></label>
+      <label>Fin <input type="range" id="ed-end-range" min="0" max="0" step="0.1" value="0"></label>
+      <div class="row">
+        <label>Début (s) <input type="number" id="ed-start" min="0" step="0.1" value="0"></label>
+        <label>Fin (s) <input type="number" id="ed-end" min="0" step="0.1" value="0"></label>
+        <button id="ed-mark-start" class="btn">Marquer début</button>
+        <button id="ed-mark-end" class="btn">Marquer fin</button>
+        <button id="ed-play" class="btn">Lire l'extrait</button>
+      </div>
+    </div>
+    <label>Filtre <select id="ed-filter"></select></label>
+    <label>Titre du clip <input type="text" id="ed-title" placeholder="Mon clip"></label>
+    <div class="row buttons">
+      <button id="ed-export" class="btn primary">Exporter l'extrait (.webm)</button>
+      <button id="ed-to-rs" class="btn">Envoyer vers le brouillon RS simulé</button>
+    </div>
+    <progress id="ed-progress" max="100" value="0" hidden></progress>
+    <p id="ed-msg" class="msg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="panel-rs" class="panel" role="tabpanel" aria-labelledby="tab-rs" hidden>
+  <div class="banner">⚠️ Réseaux sociaux <strong>simulés 100 % locaux</strong> : les vidéos et publications restent dans ce navigateur, rien n'est publié sur Internet.</div>
+  <div class="grid">
+    <form id="rs-form" class="card">
+      <h2>Brouillon</h2>
+      <p class="as">Publier en tant que <span id="rs-as"></span></p>
+      <input type="hidden" id="rs-edit-id">
+      <label>Vidéo <select id="rs-clip"></select></label>
+      <label>Titre <input type="text" id="rs-title"></label>
+      <label>Légende <textarea id="rs-caption" rows="3"></textarea></label>
+      <label>Hashtags <input type="text" id="rs-tags" placeholder="#vlog #famille"></label>
+      <fieldset class="dest"><legend>Destination</legend>
+        <label class="check"><input type="checkbox" id="rs-dest-perso" checked> <span id="rs-dest-perso-label">Mon RS personnel</span></label>
+        <label class="check"><input type="checkbox" id="rs-dest-famille" checked> 🏠 RS Familial commun</label>
+      </fieldset>
+      <input type="hidden" id="rs-trim-start" value="0"><input type="hidden" id="rs-trim-end" value="">
+      <div class="row buttons">
+        <button type="submit" id="rs-publish" class="btn primary">Publier</button>
+        <button type="button" id="rs-reset" class="btn">Vider le brouillon</button>
+      </div>
+      <h3>Aperçu</h3>
+      <div id="rs-preview"></div>
+    </form>
+    <div class="card">
+      <div id="rs-feeds" class="feed-tabs" role="group" aria-label="Choix du fil">
+        <button type="button" data-feed="famille" class="active">🏠 RS Familial (commun)</button>
+        <button type="button" data-feed="mathieu">👤 RS de Mathieu</button>
+        <button type="button" data-feed="gabriel">👤 RS de Gabriel</button>
+        <button type="button" data-feed="gautier">👤 RS de Gautier</button>
+      </div>
+      <h2 id="rs-feed-title">🏠 RS Familial (commun)</h2>
+      <div id="rs-feed" class="feed"></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>VIDEOGAB · données stockées localement (IndexedDB)</footer>
+<script src="./js/storage.js?v=5"></script>
+<script src="./js/recorder.js?v=5"></script>
+<script src="./js/editor.js?v=5"></script>
+<script src="./js/social.js?v=5"></script>
+<script src="./js/app.js?v=5"></script>
+</body>
+</html>

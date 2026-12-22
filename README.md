@@ -1,16 +1,52 @@
-## Hi there 👋
+# VIDEOGAB
 
-<!--
-**VideoGab/VIDEOGAB** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+🔗 **Site en ligne (GitHub Pages)** : https://videogab.github.io/VIDEOGAB/
 
-Here are some ideas to get you started:
+Site-outil vidéo (HTML/CSS/JS pur, sans build ni dépendance) pour **filmer**, **monter/exporter** et **publier sur un réseau social simulé**.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Fonctions
+- **Filmer** : caméra/micro au choix, enregistrement `MediaRecorder` avec pause/reprise et chrono, rushs sauvegardés automatiquement.
+- **Monter & Exporter** : découpe début/fin, lecture de l'extrait, export `.webm` (direct sans perte si rush complet, sinon ré-enregistrement en temps réel de l'extrait).
+- **RS simulé** : brouillon (titre, légende, hashtags), aperçu, fil local modifiable.
+
+> ⚠️ Le réseau social est **100 % simulé en local** : rien n'est publié sur Internet. Toutes les données restent dans le navigateur (IndexedDB `videogab-db`).
+
+## Nouveautés v0.5
+- **3 profils** : Mathieu, Gabriel et Gautier (sélecteur dans l'en-tête, mémorisé dans le navigateur). Chaque rush est rattaché à son auteur ; case « Voir aussi les rushs des autres ».
+- **4 réseaux simulés** : RS de Mathieu, RS de Gabriel, RS de Gautier et **RS Familial commun**. Publication dans son RS perso, dans le RS Familial ou les deux ; bouton « Partager sur le RS Familial » ; ❤️ J'aime et commentaires signés par le profil actif.
+- Les données restent **locales à chaque navigateur** : sur GitHub Pages, chaque appareil a ses propres rushs et publications (pas de synchronisation entre ordinateurs).
+
+## Nouveautés v0.4
+- **Compte à rebours 3-2-1** avant l'enregistrement (case à cocher, activée par défaut).
+- **Vu-mètre micro** en direct sous l'aperçu (« Sans micro » si la webcam n'a pas de micro).
+- **Filtres visuels** (Normal, Noir & blanc, Sépia, Cinéma / Contraste, Chaud, Froid) : visibles en direct, gravés dans le rush enregistré et appliqués à l'export dans Monter & Exporter.
+
+## Structure
+```
+index.html        Interface (3 onglets)
+styles.css        Thème studio sombre, responsive
+js/app.js         Point d'entrée, onglets et coordination
+js/storage.js     Persistance IndexedDB (clips, posts)
+js/recorder.js    Capture caméra/micro + MediaRecorder
+js/editor.js      Découpe et export .webm
+js/social.js      Réseau social simulé local
+```
+
+## Lancer en local
+Recommandé (surtout sous Windows) : depuis le dossier du projet
+```bash
+python lancer.py
+```
+puis ouvrir **http://localhost:8080/**. Ce serveur sert les `.js` avec le bon type, désactive le cache et utilise le port 8080 pour éviter un ancien serveur resté ouvert sur 8000 (`python lancer.py 8090` pour un autre port).
+
+Alternative : `python -m http.server 8080`, puis http://localhost:8080/.
+
+Le badge à côté du titre doit afficher **v0.5 · Prêt** (vert). S'il reste sur « JS non chargé », c'est une ancienne version ou un ancien serveur : fermez les terminaux Python ouverts, relancez et faites **Ctrl+F5**.
+
+## GitHub Pages
+Settings → Pages → branche `main`, dossier `/ (root)`. Le site est servi en HTTPS, la caméra fonctionne.
+
+## Dépannage
+- Scripts classiques (`defer`, espace de noms `window.VideoGab`) : le site fonctionne même si le serveur sert les `.js` en `text/plain` (cas fréquent de `python -m http.server` sous Windows), et depuis un sous-dossier (ex. `/VIDEOGAB_p-main/`).
+- Après une mise à jour, faites un rechargement forcé (**Ctrl+F5**, ou Cmd+Maj+R sur Mac).
+- La caméra exige `https://` ou `http://localhost` (pas une IP du réseau local en http).
