@@ -79,3 +79,23 @@ label.check{flex-direction:row;align-items:center;gap:.4rem;flex:0 0 auto;min-wi
 .comments .avatar{width:26px;height:26px;flex:none}
 .comment-form{display:flex;gap:.4rem;margin-top:.4rem}.comment-form input{flex:1}
 .link{background:none;border:none;color:var(--mut);cursor:pointer;text-decoration:underline;font-size:.75rem}
+/* v0.6 : en-tête responsive */
+.app-header{flex-wrap:wrap;gap:.6rem 1rem;max-width:100%}
+.app-header > *{min-width:0;max-width:100%}
+.app-header h1{flex:0 1 auto}
+.user-switch,.tabs{flex:0 1 auto;min-width:0}
+@media(max-width:1100px){.app-header{justify-content:flex-start}}
+@media(max-width:600px){.app-header{padding:.6rem .8rem}.app-header h1{font-size:1.2rem}.tab,.user-pill{padding:.35rem .65rem;font-size:.85rem}}
+html,body{overflow-x:hidden}
+.cloud-card{margin-bottom:1rem}
+.cloud-form{display:flex;flex-direction:column;gap:.6rem;max-width:520px}
+.cloud-form[hidden]{display:none}
+.cloud-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.cloud-bar .spacer,.post .head .spacer{flex:1}
+.hint{margin:0;color:var(--mut);font-size:.82rem}
+.colors{display:flex;gap:.5rem;flex-wrap:wrap}
+.color-opt{flex:0 0 auto;min-width:0;cursor:pointer}
+.color-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.color-opt span{display:block;width:28px;height:28px;border-radius:50%;border:3px solid transparent}
+.color-opt input:checked + span{border-color:#fff}
+.color-opt input:focus-visible + span{outline:2px solid var(--acc)}

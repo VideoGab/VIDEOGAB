@@ -78,7 +78,7 @@ function startMeter(stream) {
     };
     meter = { ctx, src, timer: setInterval(loop, 50) };
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  } catch (e) { console.warn('[VIDEOGAB v0.5] Vu-mètre :', e); meterNote.textContent = 'Vu-mètre indisponible'; }
+  } catch (e) { console.warn('[VIDEOGAB v0.6] Vu-mètre :', e); meterNote.textContent = 'Vu-mètre indisponible'; }
 }
 
 // Compte à rebours 3-2-1
@@ -92,9 +92,9 @@ function countdown(n, done) {
 }
 const btn = { cam: $('btn-cam'), start: $('btn-start'), pause: $('btn-pause'), stop: $('btn-stop') };
 const say = (t, cls = '') => { msg.textContent = t; msg.className = 'msg ' + cls; };
-{ const b0 = $('app-badge'); if (b0) { b0.textContent = 'v0.5 · Prêt'; b0.className = 'badge ok'; } }
-window.addEventListener('error', (e) => { console.error('[VIDEOGAB v0.5] Erreur :', e.error || e.message); say('Erreur JS imprévue : ' + (e.message || e.error), 'error'); });
-window.addEventListener('unhandledrejection', (e) => { console.error('[VIDEOGAB v0.5] Promesse rejetée :', e.reason); say('Erreur JS imprévue : ' + ((e.reason && e.reason.message) || e.reason), 'error'); });
+{ const b0 = $('app-badge'); if (b0) { b0.textContent = 'v0.6 · Prêt'; b0.className = 'badge ok'; } }
+window.addEventListener('error', (e) => { console.error('[VIDEOGAB v0.6] Erreur :', e.error || e.message); say('Erreur JS imprévue : ' + (e.message || e.error), 'error'); });
+window.addEventListener('unhandledrejection', (e) => { console.error('[VIDEOGAB v0.6] Promesse rejetée :', e.reason); say('Erreur JS imprévue : ' + ((e.reason && e.reason.message) || e.reason), 'error'); });
 const LABELS = { idle: 'Caméra inactive', live: 'Prêt', recording: 'Enregistrement', paused: 'En pause', saving: 'Sauvegarde…' };
 
 const rec = createRecorder({
@@ -134,7 +134,7 @@ async function openCam() {
     if (rec.audioWarning) say(rec.audioWarning, 'error'); else say('Caméra active. Vous pouvez enregistrer.', 'ok');
   } catch (e) { say(e.message, 'error'); }
 }
-btn.cam.onclick = () => { console.info('[VIDEOGAB v0.5] Clic sur Activer la caméra'); if (rec.state === 'idle') { say('Demande d’accès à la caméra et au micro…'); openCam(); } else { cancelCountdown(); stopMeter(); rec.closeCamera(); live.srcObject = null; say(''); } };
+btn.cam.onclick = () => { console.info('[VIDEOGAB v0.6] Clic sur Activer la caméra'); if (rec.state === 'idle') { say('Demande d’accès à la caméra et au micro…'); openCam(); } else { cancelCountdown(); stopMeter(); rec.closeCamera(); live.srcObject = null; say(''); } };
 camSel.onchange = micSel.onchange = () => { if (rec.state === 'live') openCam(); };
 const doStart = () => { rec.start({ filter: VG.filterCss(camFilter.value), videoEl: live }); say('Enregistrement en cours…'); };
 btn.start.onclick = () => {
@@ -179,8 +179,9 @@ $('show-all-clips').onchange = () => refreshClips();
 if (!window.isSecureContext) say('Attention : ouvrez le site en HTTPS ou via http://localhost pour accéder à la caméra.', 'error');
 fillDevices().catch((e) => console.warn(e));
 refreshClips().catch((e) => say('Stockage local indisponible : ' + e.message, 'error'));
+if (VG.cloud) VG.cloud.start().catch((e) => console.warn('[VIDEOGAB v0.6] Synchro :', e));
 Promise.resolve().then(() => social.renderFeed()).catch((e) => console.warn('Fil simulé :', e));
 const badge = $('app-badge');
-if (badge) { badge.textContent = 'v0.5 · Prêt'; badge.className = 'badge ok'; }
-console.info('[VIDEOGAB v0.5] Application initialisée');
+if (badge) { badge.textContent = 'v0.6 · Prêt'; badge.className = 'badge ok'; }
+console.info('[VIDEOGAB v0.6] Application initialisée');
 })();

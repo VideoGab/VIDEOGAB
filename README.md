@@ -11,6 +11,13 @@ Site-outil vidéo (HTML/CSS/JS pur, sans build ni dépendance) pour **filmer**, 
 
 > ⚠️ Le réseau social est **100 % simulé en local** : rien n'est publié sur Internet. Toutes les données restent dans le navigateur (IndexedDB `videogab-db`).
 
+## Nouveautés v0.6
+- **☁️ Synchro Famille (en ligne)** via Supabase : connexion par email/mot de passe, ou « Rejoindre la famille » avec le code familial (prénom + couleur de pastille). Les cousins, oncles… peuvent rejoindre : un bouton « RS de [Prénom] » apparaît automatiquement pour chaque membre.
+- Une fois connecté : **🏠 RS Familial (en ligne)** + un RS personnel en ligne par membre. Le brouillon publie directement en ligne (vidéo envoyée dans un stockage privé, 50 Mo max), visible sur tous les PC et téléphones de la famille. J'aime, commentaires, partage vers le RS Familial et suppression restent disponibles.
+- Hors connexion (ou hors ligne), les RS simulés locaux de Mathieu, Gabriel et Gautier fonctionnent comme avant.
+- En-tête corrigé pour les écrans ~1024 px et mobiles.
+- Base de données : `supabase/schema.sql` (à exécuter dans l'éditeur SQL Supabase ; le code familial réel n'est **jamais** stocké dans le dépôt, seulement le texte `REMPLACER_PAR_CODE_FAMILLE`).
+
 ## Nouveautés v0.5
 - **3 profils** : Mathieu, Gabriel et Gautier (sélecteur dans l'en-tête, mémorisé dans le navigateur). Chaque rush est rattaché à son auteur ; case « Voir aussi les rushs des autres ».
 - **4 réseaux simulés** : RS de Mathieu, RS de Gabriel, RS de Gautier et **RS Familial commun**. Publication dans son RS perso, dans le RS Familial ou les deux ; bouton « Partager sur le RS Familial » ; ❤️ J'aime et commentaires signés par le profil actif.

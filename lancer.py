@@ -22,5 +22,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 socketserver.TCPServer.allow_reuse_address = True
 with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
-    print(f"VIDEOGAB v0.5 prêt sur http://localhost:{PORT}/  (Ctrl+C pour arrêter)", flush=True)
+    print(f"VIDEOGAB v0.6 prêt sur http://localhost:{PORT}/  (Ctrl+C pour arrêter)", flush=True)
     httpd.serve_forever()
