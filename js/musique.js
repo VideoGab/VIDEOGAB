@@ -236,6 +236,16 @@ async function fillDevices() {
   } catch (e) { /* ignoré */ }
 }
 const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+// 720p au plus (le petit côté ne dépasse pas 720, le grand côté 1280), quelle que soit l'orientation
+async function limit720p(vt) {
+  if (!vt || !vt.applyConstraints) return;
+  const st = vt.getSettings();
+  const w = st.width || 0, h = st.height || 0;
+  if (Math.min(w, h) <= 720 && Math.max(w, h) <= 1280) return;
+  const portrait = h > w;
+  try { await vt.applyConstraints(portrait ? { width: { max: 720 }, height: { max: 1280 } } : { width: { max: 1280 }, height: { max: 720 } }); }
+  catch (e) { console.info('[VIDEOGAB musique] Résolution non réduite :', e && e.message); }
+}
 async function openCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('m-rec-msg', camError(new Error('navigateur non compatible')), 'error'); return false; }
   closeCamera();
@@ -260,6 +270,7 @@ async function openCamera() {
   $('m-live-empty').hidden = true;
   await fillDevices();
   const vt = stream.getVideoTracks()[0];
+  await limit720p(vt);
   if (vt && vt.getSettings().deviceId) $('m-cam').value = vt.getSettings().deviceId;
   if (at && at.getSettings().deviceId) $('m-mic').value = at.getSettings().deviceId;
   startMeter();
@@ -325,7 +336,7 @@ async function startRecording() {
   let recorder;
   try {
     // Seul le flux brut caméra + micro est enregistré
-    recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1800000, audioBitsPerSecond: 160000 });
+    recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: M.REC_VIDEO_BPS, audioBitsPerSecond: M.REC_AUDIO_BPS });
   } catch (e) { say('m-rec-msg', 'Enregistrement impossible : ' + e.message, 'error'); return; }
   const r = { recorder, chunks: [], name, target, t0: 0, recStart: 0, stopping: false, autoEnd: $('m-autostop').checked ? M.projectDuration(others) : 0 };
   rec = r;
@@ -453,7 +464,8 @@ function renderTracks() {
   ol.innerHTML = tracks.map((t, i) => {
     const m = engine.media.get(t.id);
     const len = Math.max(0, t.duration - t.leadIn);
-    const thumb = m ? '<video class="m-thumb" muted playsinline preload="metadata" src="' + m.url + '#t=' + (t.leadIn + 0.1).toFixed(2) + '"></video>' : '<div class="m-thumb"></div>';
+    const shot = m && thumbCache.get(t.mediaId);
+    const thumb = shot ? '<img class="m-thumb" alt="" src="' + shot + '">' : '<div class="m-thumb"' + (m ? ' data-thumb="' + escapeHTML(t.id) + '"' : '') + '></div>';
     return '<li class="m-track' + (t.id === redoId ? ' redo' : '') + (engine.audible(t) ? '' : ' silent') + '" data-id="' + escapeHTML(t.id) + '">' +
       '<div class="m-order"><button type="button" class="btn small" data-act="up" title="Monter" aria-label="Monter la case"' + (i === 0 ? ' disabled' : '') + '>▲</button>' + (i + 1) +
       '<button type="button" class="btn small" data-act="down" title="Descendre" aria-label="Descendre la case"' + (i === tracks.length - 1 ? ' disabled' : '') + '>▼</button></div>' +
@@ -475,6 +487,72 @@ function renderTracks() {
   lockTracks();
   updateButtons();
   draw();
+  fillThumbs();
+}
+
+/* ---------- Miniatures ----------
+   Une image fixe (JPEG) est extraite de chaque prise, au lieu d'un élément <video> :
+   un <video> en pause avec #t=… reste parfois noir à l'affichage (image non composée),
+   alors qu'une image s'affiche toujours. */
+const thumbCache = new Map(); // mediaId -> dataURL
+let thumbQueue = Promise.resolve();
+function frameIsDark(g, w, h) {
+  const d = g.getImageData(0, 0, w, h).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+  return sum / (d.length / 4) < 10;
+}
+async function makeThumb(t) {
+  const blob = await M.store.getMedia(t.mediaId);
+  if (!blob) return null;
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto';
+  const url = URL.createObjectURL(blob);
+  v.src = url;
+  try {
+    if (!(v.readyState >= 1 || await M.waitEvent(v, 'loadedmetadata', 8000))) return null;
+    const dur = await M.resolveDuration(v, t.duration);
+    const start = Math.max(0, t.leadIn + 0.1);
+    // Si l'image visée est noire (fondu, objectif bouché au départ), on essaie un peu plus loin
+    const times = [start, start + 0.5, start + 1.5, Math.max(0, start - 0.5)].filter((x, i, a) => a.indexOf(x) === i && (!(dur > 0) || x < dur - 0.05));
+    if (!times.length) times.push(0);
+    const c = document.createElement('canvas');
+    c.width = 224; c.height = 126;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    let best = null;
+    for (const time of times) {
+      await M.seekTo(v, time);
+      if (v.readyState < 2) await M.waitEvent(v, 'loadeddata', 3000);
+      if (!v.videoWidth) continue;
+      const sc = Math.max(c.width / v.videoWidth, c.height / v.videoHeight);
+      const sw = c.width / sc, sh = c.height / sc;
+      g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      best = c.toDataURL('image/jpeg', 0.75);
+      if (!frameIsDark(g, c.width, c.height)) break;
+    }
+    return best;
+  } finally {
+    v.removeAttribute('src'); v.load();
+    URL.revokeObjectURL(url);
+  }
+}
+function fillThumbs() {
+  const todo = tracks.filter((t) => !thumbCache.has(t.mediaId) && engine.media.get(t.id));
+  for (const t of todo) {
+    thumbQueue = thumbQueue.then(async () => {
+      if (thumbCache.has(t.mediaId)) return;
+      let shot = null;
+      try { shot = await makeThumb(t); } catch (e) { console.warn('[VIDEOGAB musique] Miniature :', e); }
+      if (!shot) return;
+      thumbCache.set(t.mediaId, shot);
+      document.querySelectorAll('.m-thumb[data-thumb="' + CSS.escape(t.id) + '"]').forEach((el) => {
+        const img = document.createElement('img');
+        img.className = 'm-thumb'; img.alt = ''; img.src = shot;
+        el.replaceWith(img);
+      });
+    });
+  }
 }
 function lockTracks() {
   $('m-tracks').querySelectorAll('input,button').forEach((el) => {
@@ -636,10 +714,9 @@ async function startExport() {
     cstream = canvas.captureStream(30);
     const audioTrack = engine.beginExport();
     const out = new MediaStream([cstream.getVideoTracks()[0], audioTrack]);
-    // Débit ajusté pour viser moins de 50 Mo
-    const budget = (46 * 8 * 1024 * 1024) / Math.max(1, total) - 160000;
-    const vbps = Math.round(M.clamp(budget, 800000, 4000000));
-    const recorder = new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: 160000 });
+    // Débit adapté à la durée pour viser moins de 45 Mo, avec un plancher de qualité
+    const rates = M.exportBitrates(total);
+    const recorder = new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: rates.video, audioBitsPerSecond: rates.audio });
     const chunks = [];
     recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise((res, rej) => { recorder.onstop = res; recorder.onerror = (e) => rej(e.error || new Error('erreur MediaRecorder')); });
@@ -675,7 +752,14 @@ async function startExport() {
     $('m-export-video').src = url;
     $('m-export-result').hidden = false;
     prog.value = 100;
-    say('m-export-msg', 'Export terminé : ' + fmtTime(total) + ', ' + fmtSize(blob.size) + (blob.size > M.MAX_FILE ? ' (plus de 50 Mo : trop lourd pour la publication en ligne).' : '.'), blob.size > M.MAX_FILE ? 'error' : 'ok');
+    const mo = (blob.size / 1048576).toFixed(1).replace('.', ',');
+    if (blob.size > M.MAX_FILE) {
+      say('m-export-msg', 'Export terminé : ' + fmtTime(total) + ', ' + mo + ' Mo. Ce fichier dépasse 50 Mo : il est trop lourd pour être mis en ligne (RS Famille ou sauvegarde). Vous pouvez quand même le télécharger. Pour l’alléger, raccourcissez le morceau ou réduisez le nombre de parties.', 'error');
+    } else if (blob.size > M.EXPORT_TARGET) {
+      say('m-export-msg', 'Export terminé : ' + fmtTime(total) + ', ' + mo + ' Mo. Le fichier dépasse 45 Mo mais reste sous la limite de 50 Mo : la mise en ligne devrait fonctionner, sans beaucoup de marge.', 'ok');
+    } else {
+      say('m-export-msg', 'Export terminé : ' + fmtTime(total) + ', ' + mo + ' Mo.', 'ok');
+    }
   } catch (e) {
     say('m-export-msg', 'Échec de l’export : ' + e.message, 'error');
   } finally {

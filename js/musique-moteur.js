@@ -7,6 +7,24 @@ const MAX_TRACKS = 9;
 const METERS = { '2/4': 2, '3/4': 3, '4/4': 4, '6/8': 6 };
 const FORMATS = { '16:9': [1280, 720], '9:16': [720, 1280] };
 const MAX_FILE = 50 * 1024 * 1024;
+// Débits : prises légères, export calibré pour rester sous 45 Mo (marge sous la limite de 50 Mo en ligne)
+const REC_VIDEO_BPS = 1000000;
+const REC_AUDIO_BPS = 128000;
+const EXPORT_TARGET = 45 * 1024 * 1024;
+const EXPORT_AUDIO_BPS = 160000;      // bonne qualité audio
+const EXPORT_AUDIO_MIN_BPS = 128000;  // si le morceau est long
+const EXPORT_VIDEO_FLOOR = 450000;    // plancher de qualité vidéo
+const EXPORT_VIDEO_CEIL = 2500000;
+// Choisit les débits d'export selon la durée du morceau.
+function exportBitrates(seconds) {
+  const dur = Math.max(1, seconds || 0);
+  // 8 % de marge : MediaRecorder dépasse parfois la consigne, et le conteneur ajoute un peu
+  const budget = (EXPORT_TARGET * 8 * 0.92) / dur;
+  let audio = EXPORT_AUDIO_BPS;
+  if (budget - audio < EXPORT_VIDEO_FLOOR) audio = EXPORT_AUDIO_MIN_BPS;
+  const video = Math.round(clamp(budget - audio, EXPORT_VIDEO_FLOOR, EXPORT_VIDEO_CEIL));
+  return { video, audio, floored: budget - audio < EXPORT_VIDEO_FLOOR };
+}
 
 function uuid() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -663,6 +681,6 @@ function recorderMime(kind) {
   return list.find((t) => MediaRecorder.isTypeSupported(t)) || (kind ? null : '');
 }
 
-Object.assign(VG, { musiqueMoteur: { MAX_TRACKS, METERS, FORMATS, MAX_FILE, uuid, clamp, num, baseMime, extFor, newProject, normalizeProject, normalizeTrack,
+Object.assign(VG, { musiqueMoteur: { MAX_TRACKS, METERS, FORMATS, MAX_FILE, REC_VIDEO_BPS, REC_AUDIO_BPS, EXPORT_TARGET, exportBitrates, uuid, clamp, num, baseMime, extFor, newProject, normalizeProject, normalizeTrack,
   mediaTimeAt, trackEnd, projectDuration, store, fixWebmDuration, resolveDuration, seekTo, waitEvent, layout, drawMosaic, createEngine, sync, recorderMime } });
 })();
