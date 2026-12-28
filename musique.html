@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIDEOGAB – Studio musique</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css?v=7">
+<link rel="stylesheet" href="./musique.css?v=7">
+</head>
+<body class="musique">
+<header class="app-header">
+  <h1>VIDEOGAB <span class="sub">Studio musique</span> <span id="app-badge" class="badge">v0.7 · JS non chargé</span></h1>
+  <nav class="tabs" aria-label="Navigation">
+    <a class="nav-link" href="./index.html">← Retour au site VIDEOGAB</a>
+    <span class="nav-link active" aria-current="page">🎵 Musique</span>
+  </nav>
+</header>
+<main class="m-main">
+
+<section class="card" id="m-project-card">
+  <div class="m-head">
+    <h2>🎼 Projet musical</h2>
+    <span id="m-save-state" class="hint" role="status"></span>
+  </div>
+  <div class="row">
+    <label>Projet en cours <select id="m-project-select"></select></label>
+    <button id="m-new-project" class="btn" type="button">＋ Nouveau projet</button>
+    <button id="m-del-project" class="btn danger" type="button">Supprimer ce projet</button>
+  </div>
+  <div class="row">
+    <label class="m-wide">Titre du morceau <input type="text" id="m-title" maxlength="80" placeholder="Mon morceau"></label>
+    <label>Tempo (BPM) <input type="number" id="m-bpm" min="30" max="240" step="1" value="100"></label>
+    <label>Mesure <select id="m-meter">
+      <option value="2/4">2/4</option><option value="3/4">3/4</option><option value="4/4" selected>4/4</option><option value="6/8">6/8</option>
+    </select></label>
+    <label>Décompte (mesures) <select id="m-countin">
+      <option value="0">Aucun</option><option value="1" selected>1 mesure</option><option value="2">2 mesures</option><option value="3">3 mesures</option><option value="4">4 mesures</option>
+    </select></label>
+  </div>
+  <p class="hint" id="m-meter-hint">Le tempo indique le nombre de clics par minute. Le premier temps de chaque mesure est accentué.</p>
+</section>
+
+<div class="banner m-tip">🎧 <strong>Utilisez un casque ou des écouteurs</strong> pendant l'enregistrement. Le métronome et les parties déjà jouées ne sont pas mélangés à la prise, mais sans casque le micro les capterait depuis les haut-parleurs.</div>
+
+<div class="grid">
+  <section class="card" id="m-rec-card">
+    <h2>🎤 Enregistrer une partie</h2>
+    <div class="video-wrap m-live-wrap">
+      <video id="m-live" muted playsinline autoplay></video>
+      <div id="m-live-empty" class="m-live-empty">Caméra éteinte</div>
+      <div id="m-countdown" class="countdown" hidden aria-live="assertive">1</div>
+      <div id="m-rec-status" class="status"><span class="dot"></span><span id="m-rec-label">Caméra inactive</span> · <span id="m-rec-timer">00:00</span></div>
+    </div>
+    <div class="meter" aria-label="Niveau du micro"><span class="meter-label">Micro</span><div class="meter-bar"><div id="m-meter-fill" class="meter-fill"></div></div><span id="m-meter-note" class="meter-note"></span></div>
+    <div class="row">
+      <label>Caméra <select id="m-cam"></select></label>
+      <label>Micro <select id="m-mic"></select></label>
+    </div>
+    <div class="row">
+      <label class="m-wide">Nom de la partie <input type="text" id="m-part-name" maxlength="40" list="m-part-list" placeholder="Guitare, Chant, Piano…"></label>
+      <datalist id="m-part-list"><option>Guitare</option><option>Chant</option><option>Piano</option><option>Basse</option><option>Batterie</option><option>Violon</option><option>Chœurs</option><option>Percussions</option></datalist>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="m-guide" checked> Jouer les parties déjà faites en guide</label>
+      <label class="check"><input type="checkbox" id="m-autostop"> Arrêter à la fin des parties existantes</label>
+    </div>
+    <div class="row buttons">
+      <button id="m-btn-cam" class="btn" type="button">Activer la caméra</button>
+      <button id="m-btn-rec" class="btn primary" type="button" disabled>● Enregistrer la partie</button>
+      <button id="m-btn-stop" class="btn danger" type="button" disabled>■ Arrêter</button>
+      <button id="m-btn-cancel-redo" class="btn" type="button" hidden>Annuler la reprise</button>
+    </div>
+    <div class="row">
+      <label class="btn m-file-btn" for="m-import">📂 Importer une vidéo existante</label>
+      <input type="file" id="m-import" accept="video/*" hidden>
+      <span class="hint">Le début du fichier importé est placé au départ commun ; ajustez ensuite le décalage.</span>
+    </div>
+    <p id="m-rec-msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="m-metro-card">
+    <h2>⏱️ Métronome</h2>
+    <div id="m-beats" class="m-beats" aria-label="Temps de la mesure"></div>
+    <p id="m-beat-text" class="m-beat-text">En attente</p>
+    <div class="row buttons">
+      <button id="m-metro-toggle" class="btn primary" type="button">▶ Écouter le métronome</button>
+      <button id="m-tap" class="btn" type="button">Taper le tempo</button>
+    </div>
+    <label>Volume du métronome <span id="m-metro-vol-val" class="m-val">70 %</span><input type="range" id="m-metro-vol" min="0" max="100" value="70"></label>
+    <label class="check"><input type="checkbox" id="m-metro-during" checked> Garder le métronome pendant l'enregistrement</label>
+    <label class="check"><input type="checkbox" id="m-metro-preview"> Métronome pendant l'aperçu de la mosaïque</label>
+    <p class="hint">Le métronome sort uniquement dans vos écouteurs. Il n'est jamais enregistré dans les prises ni dans la vidéo exportée.</p>
+  </section>
+</div>
+
+<section class="card" id="m-mosaic-card">
+  <div class="m-head">
+    <h2>🧩 Mosaïque</h2>
+    <div class="row m-mosaic-opts">
+      <label>Format <select id="m-format"><option value="16:9">16:9 (paysage)</option><option value="9:16">9:16 (vertical)</option></select></label>
+      <label class="check"><input type="checkbox" id="m-labels" checked> Afficher le nom de chaque partie</label>
+    </div>
+  </div>
+  <div class="m-stage"><canvas id="m-canvas" width="1280" height="720" aria-label="Aperçu de la mosaïque"></canvas></div>
+  <div class="row m-transport">
+    <button id="m-play" class="btn primary" type="button" disabled>▶ Lire</button>
+    <button id="m-rewind" class="btn" type="button" disabled>⏮ Début</button>
+    <input type="range" id="m-seek" min="0" max="0" step="0.01" value="0" aria-label="Position de lecture" disabled>
+    <span id="m-time" class="m-time">00:00 / 00:00</span>
+  </div>
+  <div class="row">
+    <label>Volume général <span id="m-master-val" class="m-val">90 %</span><input type="range" id="m-master" min="0" max="150" value="90"></label>
+    <p class="hint m-grow">Un compresseur et un limiteur doux protègent le mixage contre la saturation.</p>
+  </div>
+</section>
+
+<section class="card" id="m-tracks-card">
+  <div class="m-head">
+    <h2>🎚️ Parties et mixage</h2>
+    <span id="m-track-count" class="hint">0 / 9</span>
+  </div>
+  <p class="hint">Décalage : une valeur positive retarde la partie, une valeur négative l'avance. Les flèches changent l'ordre des cases de la mosaïque.</p>
+  <ol id="m-tracks" class="m-tracks"></ol>
+</section>
+
+<section class="card" id="m-export-card">
+  <h2>🎬 Exporter la vidéo</h2>
+  <div class="row">
+    <label>Format du fichier <select id="m-export-fmt"></select></label>
+    <button id="m-export" class="btn primary" type="button" disabled>Exporter la mosaïque</button>
+    <button id="m-export-cancel" class="btn danger" type="button" hidden>Annuler l'export</button>
+  </div>
+  <progress id="m-export-progress" max="100" value="0" hidden></progress>
+  <p id="m-export-msg" class="msg" role="status" aria-live="polite"></p>
+  <div id="m-export-result" class="m-export-result" hidden>
+    <video id="m-export-video" controls playsinline></video>
+    <div class="row"><a id="m-download" class="btn primary" download>⬇ Télécharger la vidéo</a></div>
+  </div>
+  <p class="hint">L'export se fait en temps réel : gardez cet onglet ouvert et visible jusqu'à la fin.</p>
+</section>
+
+<section class="card" id="m-cloud-card">
+  <h2>☁️ En ligne avec la famille</h2>
+  <p id="m-cloud-status" class="msg" role="status" aria-live="polite">Vérification de la connexion…</p>
+
+  <div id="m-cloud-online" class="m-cloud-block" hidden>
+    <h3>Publier la vidéo exportée</h3>
+    <div class="row">
+      <label class="m-wide">Titre <input type="text" id="m-pub-title" maxlength="120"></label>
+      <label>Hashtags <input type="text" id="m-pub-tags" value="#musique"></label>
+    </div>
+    <label>Légende <textarea id="m-pub-caption" rows="2"></textarea></label>
+    <fieldset class="dest"><legend>Destination</legend>
+      <label class="check"><input type="checkbox" id="m-pub-fam" checked> 🏠 RS Familial</label>
+      <label class="check"><input type="checkbox" id="m-pub-perso"> <span id="m-pub-perso-label">Mon RS personnel</span></label>
+    </fieldset>
+    <div class="row"><button id="m-publish" class="btn primary" type="button" disabled>Publier la vidéo exportée</button></div>
+    <p id="m-pub-msg" class="msg" role="status" aria-live="polite"></p>
+
+    <h3>Sauvegarder le projet en ligne</h3>
+    <p id="m-sync-note" class="hint" role="status"></p>
+    <div id="m-sync" class="m-cloud-block" hidden>
+      <div class="row">
+        <button id="m-sync-save" class="btn primary" type="button">☁️ Enregistrer ce projet en ligne</button>
+        <button id="m-sync-refresh" class="btn" type="button">Actualiser la liste</button>
+      </div>
+      <p id="m-sync-msg" class="msg" role="status" aria-live="polite"></p>
+      <ul id="m-sync-list" class="clip-list"></ul>
+    </div>
+    <p class="hint">💾 Le stockage gratuit Supabase est limité à 1 Go pour toute la famille, et chaque fichier à 50 Mo. Ne gardez en ligne que les projets utiles.</p>
+  </div>
+</section>
+
+<div id="m-media" class="m-media" aria-hidden="true"></div>
+</main>
+<footer>VIDEOGAB · Studio musique · projet enregistré localement dans ce navigateur</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/storage.js?v=7"></script>
+<script src="./js/cloud.js?v=7"></script>
+<script src="./js/musique-moteur.js?v=7"></script>
+<script src="./js/musique.js?v=7"></script>
+</body>
+</html>

@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIDEOGAB – Studio vidéo</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./styles.css?v=6">
+<link rel="stylesheet" href="./styles.css?v=7">
 </head>
 <body>
 <header class="app-header">
-  <h1>VIDEOGAB <span class="sub">Studio vidéo</span> <span id="app-badge" class="badge">v0.6 · JS non chargé</span></h1>
+  <h1>VIDEOGAB <span class="sub">Studio vidéo</span> <span id="app-badge" class="badge">v0.7 · JS non chargé</span></h1>
   <div id="user-switch" class="user-switch" role="group" aria-label="Profil actif">
     <span class="us-label">Profil :</span>
   </div>
+  <div class="nav-group">
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" class="tab active" id="tab-filmer" aria-controls="panel-filmer" aria-selected="true">🎥 Filmer</button>
     <button role="tab" class="tab" id="tab-monter" aria-controls="panel-monter" aria-selected="false">✂️ Monter &amp; Exporter</button>
     <button role="tab" class="tab" id="tab-rs" aria-controls="panel-rs" aria-selected="false">📣 RS Famille</button>
   </nav>
+  <a class="nav-link" id="link-musique" href="./musique.html">🎵 Musique</a>
+  </div>
 </header>
 <main>
 <section id="panel-filmer" class="panel active" role="tabpanel" aria-labelledby="tab-filmer">
@@ -117,11 +120,11 @@
 </main>
 <footer>VIDEOGAB · données stockées localement (IndexedDB)</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./js/storage.js?v=6"></script>
-<script src="./js/recorder.js?v=6"></script>
-<script src="./js/editor.js?v=6"></script>
-<script src="./js/cloud.js?v=6"></script>
-<script src="./js/social.js?v=6"></script>
-<script src="./js/app.js?v=6"></script>
+<script src="./js/storage.js?v=7"></script>
+<script src="./js/recorder.js?v=7"></script>
+<script src="./js/editor.js?v=7"></script>
+<script src="./js/cloud.js?v=7"></script>
+<script src="./js/social.js?v=7"></script>
+<script src="./js/app.js?v=7"></script>
 </body>
 </html>

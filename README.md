@@ -11,6 +11,16 @@ Site-outil vidéo (HTML/CSS/JS pur, sans build ni dépendance) pour **filmer**, 
 
 > ⚠️ Le réseau social est **100 % simulé en local** : rien n'est publié sur Internet. Toutes les données restent dans le navigateur (IndexedDB `videogab-db`).
 
+## Nouveautés v0.7
+- **🎵 Studio musique** (`musique.html`, lien « Musique » dans l'en-tête) : vidéos musicales en mosaïque.
+- Projet avec titre, tempo (BPM), mesure (2/4, 3/4, 4/4, 6/8) et décompte.
+- Métronome Web Audio précis, premier temps accentué. Il n'est jamais enregistré : **utilisez un casque ou des écouteurs**.
+- Enregistrement partie par partie (guitare, chant, piano…), avec les parties précédentes en guide ; reprise, suppression et import d'une vidéo.
+- Calage automatique sur le départ commun, décalage fin en millisecondes, mixage (volume, muet, solo, volume général, compresseur/limiteur).
+- Mosaïque automatique jusqu'à 9 parties, en 16:9 ou 9:16, étiquettes et ordre modifiables, export en une seule vidéo WebM ou MP4.
+- Sauvegarde locale dans une base IndexedDB séparée (`videogab-musique`).
+- Une fois connecté sur le site principal : publication de l'export sur le RS Familial ou son RS personnel, et sauvegarde en ligne des projets après exécution de `supabase/musique.sql`.
+
 ## Nouveautés v0.6
 - **☁️ Synchro Famille (en ligne)** via Supabase : connexion par email/mot de passe, ou « Rejoindre la famille » avec le code familial (prénom + couleur de pastille). Les cousins, oncles… peuvent rejoindre : un bouton « RS de [Prénom] » apparaît automatiquement pour chaque membre.
 - Une fois connecté : **🏠 RS Familial (en ligne)** + un RS personnel en ligne par membre. Le brouillon publie directement en ligne (vidéo envoyée dans un stockage privé, 50 Mo max), visible sur tous les PC et téléphones de la famille. J'aime, commentaires, partage vers le RS Familial et suppression restent disponibles.
@@ -37,6 +47,13 @@ js/storage.js     Persistance IndexedDB (clips, posts)
 js/recorder.js    Capture caméra/micro + MediaRecorder
 js/editor.js      Découpe et export .webm
 js/social.js      Réseau social simulé local
+js/cloud.js       Synchro famille Supabase
+musique.html      Studio musique (mosaïque)
+musique.css       Styles du Studio musique
+js/musique-moteur.js  Audio, métronome, mosaïque, stockage du Studio musique
+js/musique.js     Interface du Studio musique
+supabase/schema.sql   Schéma Supabase du RS Familial
+supabase/musique.sql  Schéma Supabase des projets musique
 ```
 
 ## Lancer en local
@@ -48,7 +65,7 @@ puis ouvrir **http://localhost:8080/**. Ce serveur sert les `.js` avec le bon ty
 
 Alternative : `python -m http.server 8080`, puis http://localhost:8080/.
 
-Le badge à côté du titre doit afficher **v0.5 · Prêt** (vert). S'il reste sur « JS non chargé », c'est une ancienne version ou un ancien serveur : fermez les terminaux Python ouverts, relancez et faites **Ctrl+F5**.
+Le badge à côté du titre doit afficher **v0.7 · Prêt** (vert). S'il reste sur « JS non chargé », c'est une ancienne version ou un ancien serveur : fermez les terminaux Python ouverts, relancez et faites **Ctrl+F5**.
 
 ## GitHub Pages
 Settings → Pages → branche `main`, dossier `/ (root)`. Le site est servi en HTTPS, la caméra fonctionne.

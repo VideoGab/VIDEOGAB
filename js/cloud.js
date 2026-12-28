@@ -21,9 +21,9 @@ function init() {
     if (window.supabase && typeof window.supabase.createClient === 'function') {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     } else {
-      console.info('[VIDEOGAB v0.6] Supabase indisponible (hors ligne ?) : mode local uniquement.');
+      console.info('[VIDEOGAB v0.7] Supabase indisponible (hors ligne ?) : mode local uniquement.');
     }
-  } catch (e) { sb = null; console.warn('[VIDEOGAB v0.6] Init Supabase impossible :', e); }
+  } catch (e) { sb = null; console.warn('[VIDEOGAB v0.7] Init Supabase impossible :', e); }
   return sb;
 }
 
@@ -51,7 +51,7 @@ async function loadMember() {
   member = null;
   if (!sb || !session) return null;
   const { data, error } = await sb.from('family_members').select('*').eq('user_id', session.user.id).maybeSingle();
-  if (error) { console.warn('[VIDEOGAB v0.6] Lecture du profil famille :', error.message); return null; }
+  if (error) { console.warn('[VIDEOGAB v0.7] Lecture du profil famille :', error.message); return null; }
   member = data || null;
   return member;
 }
@@ -62,7 +62,7 @@ async function start() {
     const { data } = await sb.auth.getSession();
     session = data ? data.session : null;
     await loadMember();
-  } catch (e) { console.warn('[VIDEOGAB v0.6] Session :', e); }
+  } catch (e) { console.warn('[VIDEOGAB v0.7] Session :', e); }
   sb.auth.onAuthStateChange((event, s) => {
     session = s;
     // Éviter un appel Supabase dans le callback (verrou interne) : différé
@@ -135,7 +135,7 @@ async function signedUrl(path) {
   const c = urlCache.get(path);
   if (c && c.exp > Date.now()) return c.url;
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
-  if (error || !data) { console.warn('[VIDEOGAB v0.6] URL signée :', error && error.message); return ''; }
+  if (error || !data) { console.warn('[VIDEOGAB v0.7] URL signée :', error && error.message); return ''; }
   urlCache.set(path, { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 });
   return data.signedUrl;
 }
@@ -219,7 +219,7 @@ async function deleteCloudPost(post) {
   if (!refs || !refs.length) {
     urlCache.delete(post.video_path);
     const r = await sb.storage.from(BUCKET).remove([post.video_path]);
-    if (r.error) console.warn('[VIDEOGAB v0.6] Suppression vidéo :', r.error.message);
+    if (r.error) console.warn('[VIDEOGAB v0.7] Suppression vidéo :', r.error.message);
   }
 }
 
@@ -251,5 +251,7 @@ async function deleteCloudComment(commentId) {
 
 Object.assign(VG, { cloud: { start, state, onChange, available, signIn, signUpAndJoin, completeFamilyJoin, signOut,
   listMembers, listCloudPosts, publishCloudPost, shareCloudPostToFamily, deleteCloudPost, toggleCloudLike,
-  addCloudComment, deleteCloudComment, CONFIRM_MSG } });
+  addCloudComment, deleteCloudComment, CONFIRM_MSG,
+  // Réutilisation du même client par le Studio musique
+  client: () => sb, frError, BUCKET, MAX_SIZE } });
 })();
