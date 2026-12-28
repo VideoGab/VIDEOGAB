@@ -56,6 +56,13 @@ supabase/schema.sql   Schéma Supabase du RS Familial
 supabase/musique.sql  Schéma Supabase des projets musique
 ```
 
+## Documentation & scripts
+- [Rapport d'architecture du projet (v0.7)](docs/RAPPORT_PROJET.md) : ressources, langages, dépendances, inventaire des fichiers, flux techniques, sécurité et quotas.
+- [Guide des scripts Supabase](supabase/README.md) : inventaire, ordre d'exécution et rappel de sécurité.
+- [`supabase/schema.sql`](supabase/schema.sql) : schéma Supabase v0.6 du RS Familial en ligne.
+- [`supabase/musique.sql`](supabase/musique.sql) : schéma Supabase v0.7 des projets du Studio musique (à exécuter après `schema.sql`).
+- [`lancer.py`](lancer.py) : serveur local de test (port 8080, sans cache).
+
 ## Lancer en local
 Recommandé (surtout sous Windows) : depuis le dossier du projet
 ```bash
